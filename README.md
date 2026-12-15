@@ -56,6 +56,29 @@ This was a collaborative group project. My contributions included:
 
 The project demonstrated how AI and workflow automation can improve customer feedback management by reducing manual processing and supporting timely identification of customer complaints.
 
+## Project Screenshots
+
+### 1. AutoCare360 1– Workflow 1
+![AutoCare360 Workflow](Autocare360%201.png)
+
+### 2. Customer Feedback Form
+![Customer Feedback Form](Customer%20Feedback%20Form.png)
+
+### 3. Management Dashboard
+![Management Dashboard](Management%20Dashboard.png)
+
+### 4. Manager Escalation – High Severity
+![High Severity Escalation](Manager%20Escalation-%20High%20Severity.png)
+
+### 5. Manager Escalation Email
+![Manager Escalation Email](Manager%20Escalation%20Email.png)
+
+### 6. Workflow 2
+![Workflow 2](Workflow%202.png)
+
+### 7. Workflow 3
+![Workflow 3](workflow3.png)
+
 
 ## Note
 
