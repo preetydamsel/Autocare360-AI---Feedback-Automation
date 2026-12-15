@@ -61,20 +61,20 @@ The project demonstrated how AI and workflow automation can improve customer fee
 ### 1. AutoCare360 1– Workflow 1
 ![AutoCare360 Workflow](Autocare360%201.png)
 
-### 2. Customer Feedback Form
-![Customer Feedback Form](Customer%20Feedback%20Form.png)
-
-### 3. Management Dashboard
-![Management Dashboard](Management%20Dashboard.png)
-
-### 4. Manager Escalation Email
-![Manager Escalation Email](Manager%20Escalation%20Email.png)
-
-### 5. Workflow 2
+### 2. Workflow 2
 ![Workflow 2](Workflow%202.png)
 
-### 6. Workflow 3
+### 3. Workflow 3
 ![Workflow 3](workflow3.png)
+
+### 4. Customer Feedback Form
+![Customer Feedback Form](Customer%20Feedback%20Form.png)
+
+### 5. Management Dashboard
+![Management Dashboard](Management%20Dashboard.png)
+
+### 6. Manager Escalation Email
+![Manager Escalation Email](Manager%20Escalation%20Email.png)
 
 
 ## Note
