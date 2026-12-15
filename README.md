@@ -67,16 +67,13 @@ The project demonstrated how AI and workflow automation can improve customer fee
 ### 3. Management Dashboard
 ![Management Dashboard](Management%20Dashboard.png)
 
-### 4. Manager Escalation – High Severity
-![High Severity Escalation](Manager%20Escalation-%20High%20Severity.png)
-
-### 5. Manager Escalation Email
+### 4. Manager Escalation Email
 ![Manager Escalation Email](Manager%20Escalation%20Email.png)
 
-### 6. Workflow 2
+### 5. Workflow 2
 ![Workflow 2](Workflow%202.png)
 
-### 7. Workflow 3
+### 6. Workflow 3
 ![Workflow 3](workflow3.png)
 
 
