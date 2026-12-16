@@ -1,0 +1,1201 @@
+{
+  "name": "Autocare2",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "autocare360-feedback",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -1248,
+        -224
+      ],
+      "id": "b7d7b99b-0b2d-4469-b5fc-0302e8f398c5",
+      "name": "Webhook",
+      "webhookId": "ed31fa79-5fd0-4120-a146-76155d35c66b"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0d2bc2f6-0516-4f5b-85c0-fac30fde798d",
+              "name": "job_id",
+              "value": "={{ $json.body.job_id }}",
+              "type": "string"
+            },
+            {
+              "id": "9346fd10-eb2c-42b0-a99d-ae92b8e859ed",
+              "name": "customer_id",
+              "value": "={{ $json.body.customer_id }}",
+              "type": "string"
+            },
+            {
+              "id": "2a88741a-73a5-4f7c-a3ee-fb81f2d32354",
+              "name": "feedback_text",
+              "value": "={{ $json.body.feedback_text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -1008,
+        -224
+      ],
+      "id": "6953ecb3-32d8-490a-87b8-4d9e6117325a",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Analyze the following customer feedback for AutoCare360.\n\nCustomer feedback:\n{{ $json.feedback_text }}\n\nDetermine the following:\n\n1. Sentiment: Positive, Neutral, or Negative\n\n2. Severity: Use a numeric score from 1 to 5:\n- 1 = Low\n- 2 = Mild\n- 3 = Moderate\n- 4 = High\n- 5 = Critical\n\nThe severity score must reflect the seriousness of the customer's actual issue.\n\n3. Main issue mentioned by the customer\n\n4. A short summary of the feedback\n\n5. Whether the feedback requires attention from a staff member: Yes or No\n\n6. Confidence: High, Medium, or Low\n\nConfidence rules:\n- High: The customer's feedback is clear and the sentiment, severity, and main issue can be determined reliably.\n- Medium: The feedback is somewhat unclear or incomplete, but a reasonable classification can still be made.\n- Low: The feedback is ambiguous, contradictory, incomplete, nonsensical, or difficult to understand, and the sentiment, severity, or main issue cannot be determined reliably.\n\nIf confidence is Low, do not guess or force a classification. The feedback should be flagged for human review.\n\nImportant:\n- Severity and confidence are separate.\n- Do not increase the severity simply because the customer sounds angry.\n- Do not increase the severity simply because the complaint is repeated.\n- A repeated complaint is handled separately by the workflow.\n- Base the severity score only on the seriousness of the actual problem described.\n\nReturn the result in a clear, structured format.",
+        "hasOutputParser": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -576,
+        -240
+      ],
+      "id": "54a22c3e-048a-4d2c-a327-021eaa725a90",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        -592,
+        -16
+      ],
+      "id": "d041d057-8034-4380-ae69-898ad20b56f8",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "l7seDz1ZKXGxks14",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"sentiment\": \"Positive\",\n  \"severity\": 1,\n  \"main_issue\": \"Brake repair service\",\n  \"summary\": \"The customer was satisfied with the service and praised the mechanic.\",\n  \"requires_attention\": \"No\",\n  \"confidence\": \"High\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        -432,
+        -32
+      ],
+      "id": "35abbe11-d803-4655-a666-f1bb52d16b1d",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "4499e6ef-d08a-45ef-bbcf-d6217905c1bf",
+              "name": "job_id",
+              "value": "={{ $('Prepare Feedback Data').item.json.job_id }}",
+              "type": "string"
+            },
+            {
+              "id": "102922a4-f91b-47bc-b205-6e76916d3d4b",
+              "name": "customer_id",
+              "value": "={{ $('Prepare Feedback Data').item.json.customer_id }}",
+              "type": "string"
+            },
+            {
+              "id": "55ebc03a-ddf3-442d-b4f5-a3d3c6f1d52d",
+              "name": "feedback_text",
+              "value": "={{ $('Prepare Feedback Data').item.json.feedback_text }}",
+              "type": "string"
+            },
+            {
+              "id": "fafafe37-cc4d-4945-a4e0-d4b52d45079f",
+              "name": "output.sentiment",
+              "value": "={{ $json.output.sentiment }}",
+              "type": "string"
+            },
+            {
+              "id": "def82f3f-1613-4d43-ad97-6b21d12e35e9",
+              "name": "output.severity",
+              "value": "={{ $json.output.severity }}",
+              "type": "string"
+            },
+            {
+              "id": "2f9f6c28-159a-4fdb-a066-a473a8734820",
+              "name": "output.main_issue",
+              "value": "={{ $json.output.main_issue }}",
+              "type": "string"
+            },
+            {
+              "id": "63d8f0f2-f4da-418c-9495-3ab8d6bffcdb",
+              "name": "output.summary",
+              "value": "={{ $json.output.summary }}",
+              "type": "string"
+            },
+            {
+              "id": "c9b4c883-ad6d-451d-ba5a-febc37fecd0d",
+              "name": "output.requires_attention",
+              "value": "={{ $json.output.requires_attention }}",
+              "type": "string"
+            },
+            {
+              "id": "96dd6022-0401-4574-80b7-6ff0d3174d47",
+              "name": "output.confidence",
+              "value": "={{ $json.output.confidence }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -256,
+        -240
+      ],
+      "id": "bf1c8f95-6aae-4bca-806a-912eed0fccf2",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "31b372e8-b680-479b-b28d-118ba28ac77c",
+              "leftValue": "={{ $json.job_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "645d5727-b05b-4b93-9afb-37247ad14042",
+              "leftValue": "={{ $json.customer_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "b32c98f2-4a4e-40cb-8d5b-c502cec2e8c0",
+              "leftValue": "={{ $json.feedback_text }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -800,
+        -224
+      ],
+      "id": "ab9f5376-2e56-45ae-b3f2-cf727c834d94",
+      "name": "Prepare Feedback Data"
+    },
+    {
+      "parameters": {
+        "operation": "insert",
+        "collection": "visits",
+        "fields": "job_id, customer_id, feedback_text, sentiment, severity, main_issue, summary, requires_attention, confidence",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mongoDb",
+      "typeVersion": 1.5,
+      "position": [
+        160,
+        -256
+      ],
+      "id": "e9f5c9cb-b53d-4bb4-8d76-173744b2d9b4",
+      "name": "Insert documents",
+      "credentials": {
+        "mongoDb": {
+          "id": "gAfAYfZ4Sj1wISbx",
+          "name": "MongoDB account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $input.first().json;\n\nreturn [\n  {\n    json: {\n      job_id: data.job_id,\n      customer_id: data.customer_id,\n      feedback_text: data.feedback_text,\n      sentiment: data.output?.sentiment,\n      severity: data.output?.severity,\n      main_issue: data.output?.main_issue,\n      summary: data.output?.summary,\n      requires_attention: data.output?.requires_attention,\n      confidence: data.output?.confidence\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -48,
+        -256
+      ],
+      "id": "063cbc59-1705-4f9c-9f02-442510ade0f9",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "6038d59c-c57a-4654-b88c-54175b7def25",
+              "leftValue": "={{ $json.sentiment }}",
+              "rightValue": "Positive",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        736,
+        288
+      ],
+      "id": "075ad1e9-0764-452a-8aa3-982e75829bc5",
+      "name": "Check Positive Feedback"
+    },
+    {
+      "parameters": {
+        "operation": "aggregate",
+        "collection": "visits",
+        "query": "=[\n  {\n    \"$match\": {\n      \"customer_id\": \"{{ $json.customer_id }}\",\n      \"sentiment\": \"Negative\"\n    }\n  },\n  {\n    \"$group\": {\n      \"_id\": \"$customer_id\",\n      \"negative_count\": {\n        \"$sum\": 1\n      },\n      \"job_id\": {\n        \"$first\": \"$job_id\"\n      },\n      \"customer_id\": {\n        \"$first\": \"$customer_id\"\n      },\n      \"feedback_text\": {\n        \"$first\": \"$feedback_text\"\n      },\n      \"sentiment\": {\n        \"$first\": \"$sentiment\"\n      },\n      \"severity\": {\n        \"$first\": \"$severity\"\n      },\n      \"main_issue\": {\n        \"$first\": \"$main_issue\"\n      },\n      \"summary\": {\n        \"$first\": \"$summary\"\n      },\n      \"requires_attention\": {\n        \"$first\": \"$requires_attention\"\n      }\n    }\n  }\n]"
+      },
+      "type": "n8n-nodes-base.mongoDb",
+      "typeVersion": 1.5,
+      "position": [
+        816,
+        -176
+      ],
+      "id": "7147211a-0755-453c-b74d-655dbcc8f5b0",
+      "name": "Aggregate documents",
+      "credentials": {
+        "mongoDb": {
+          "id": "gAfAYfZ4Sj1wISbx",
+          "name": "MongoDB account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "8c55c04e-daf2-480b-90b8-d4e4d1e1ac2f",
+              "leftValue": "={{ $json.negative_count }}",
+              "rightValue": 1,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            },
+            {
+              "id": "d016e504-fd5e-4efa-b6b5-e35241d0b09b",
+              "leftValue": "",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1056,
+        -176
+      ],
+      "id": "41e66faf-0246-4f3d-93f7-9975bb7b3c46",
+      "name": "Check Repeated Negative"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "9fd76a4c-0cc5-4965-89e7-e4e778dbcdb6",
+              "leftValue": "={{ $json.confidence }}",
+              "rightValue": "High",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        336,
+        -256
+      ],
+      "id": "75d8fc0f-71a5-4a78-8d38-35409d0af228",
+      "name": "AI Confidence"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "ebd41f00-3aba-4676-8bb4-ebd04cea0e12",
+              "leftValue": "={{ $json.sentiment }}",
+              "rightValue": "Negative",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        560,
+        64
+      ],
+      "id": "bad735d0-36cc-4173-b45d-c7be47b31f2d",
+      "name": "Check Negative Feedback"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "collection": "visits",
+        "updateKey": "job_id",
+        "fields": "job_id, review_status, review_reason",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mongoDb",
+      "typeVersion": 1.5,
+      "position": [
+        976,
+        -384
+      ],
+      "id": "0959144b-c70e-41e7-9341-d6e0c5114bda",
+      "name": "Mark for Human Review",
+      "credentials": {
+        "mongoDb": {
+          "id": "gAfAYfZ4Sj1wISbx",
+          "name": "MongoDB account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "32441a1c-b7e1-4fe0-9f03-db92e7aeff10",
+              "name": "job_id",
+              "value": "={{ $json.job_id }}",
+              "type": "string"
+            },
+            {
+              "id": "17666b5f-3ea8-4d3d-bad3-15db383e2f89",
+              "name": "review_status",
+              "value": "Pending Review",
+              "type": "string"
+            },
+            {
+              "id": "4ff9cfb9-7373-424f-a5a1-ff66d0072f35",
+              "name": "review_reason",
+              "value": "AI confidence is not High",
+              "type": "string"
+            },
+            {
+              "id": "63089333-6432-4fc9-9e30-9f0781ff693a",
+              "name": "Huma_ review_required",
+              "value": true,
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        704,
+        -384
+      ],
+      "id": "ec35a94c-fff9-4e4f-a7cd-cebc9e1dbc44",
+      "name": "Prepare Human Review Update"
+    },
+    {
+      "parameters": {
+        "sendTo": "Patienceidoko53@gmail.com",
+        "subject": "Autocare - Negative Customer Feedback Alert",
+        "message": "=<div style=\"font-family: Arial, sans-serif; max-width: 600px; margin: auto; border: 1px solid #ddd; border-radius: 8px; overflow: hidden;\">\n\n  <div style=\"background-color: #c62828; color: white; padding: 20px;\">\n    <h2 style=\"margin: 0;\">AutoCare360</h2>\n    <p style=\"margin: 5px 0 0;\">Negative Customer Feedback Alert</p>\n  </div>\n\n  <div style=\"padding: 20px;\">\n    <p>Hello Team,</p>\n\n    <p>A customer has submitted negative feedback that requires attention.</p>\n\n    <p><strong>Customer ID:</strong> {{ $json.customer_id }}</p>\n    <p><strong>Job ID:</strong> {{ $json.job_id }}</p>\n    <p><strong>Sentiment:</strong> {{ $json.sentiment }}</p>\n    <p><strong>Severity:</strong> {{ $json.severity }}</p>\n    <p><strong>Main Issue:</strong> {{ $json.main_issue }}</p>\n    <p><strong>Requires Attention:</strong> {{ $json.requires_attention }}</p>\n\n    <p><strong>Customer Feedback:</strong></p>\n\n    <div style=\"background-color: #f5f5f5; padding: 15px; border-left: 4px solid #c62828;\">\n      {{ $json.feedback_text }}\n    </div>\n\n    <p>Please review this complaint and take the necessary action.</p>\n\n    <p>Regards,<br>\n    AutoCare360 System</p>\n  </div>\n\n</div>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1888,
+        32
+      ],
+      "id": "96f18050-3ee9-49d7-8021-cd9a6b5d2423",
+      "name": "Private Queue- Negative Feedback",
+      "webhookId": "e3e450a3-324c-45ca-b308-a3721b89b507",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "QbPduarEHX0O6gJ8",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "c5416762-b36f-413b-b6e4-a0ea72d4c2c9",
+              "leftValue": "={{ Number($json.severity) }}",
+              "rightValue": 4,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1328,
+        -48
+      ],
+      "id": "3b4d3572-f230-4431-a79c-eaa5f2903daa",
+      "name": "Add a Severity Check"
+    },
+    {
+      "parameters": {
+        "sendTo": "Patienceidoko80@gmail.com",
+        "subject": "AutoCare360 - Repeated Negative Feedback Escalation",
+        "message": "=<div style=\"font-family: Arial, sans-serif; max-width: 600px; margin: auto; border: 1px solid #ddd; border-radius: 8px; overflow: hidden;\">\n\n  <div style=\"background-color: #8b0000; color: white; padding: 20px;\">\n    <h2 style=\"margin: 0;\">AutoCare360</h2>\n    <p style=\"margin: 5px 0 0;\">Manager Escalation Alert</p>\n  </div>\n\n  <div style=\"padding: 20px;\">\n\n    <p>Hello Manager,</p>\n\n    <p>\n      A customer feedback has been escalated for management attention.\n    </p>\n\n    <p>\n      <strong>Escalation Reason:</strong>\n     Repeated Negative Complaint\n    </p>\n\n    <p><strong>Customer ID:</strong> {{ $json.customer_id }}</p>\n\n    <p><strong>Job ID:</strong> {{ $json.job_id }}</p>\n\n    <p><strong>Negative Feedback Count:</strong> {{ $json.negative_count }}</p>\n\n    <p><strong>Severity:</strong> {{ $json.severity }}</p>\n\n    <p><strong>Main Issue:</strong> {{ $json.main_issue }}</p>\n\n    <p><strong>Requires Attention:</strong> {{ $json.requires_attention }}</p>\n\n    <p><strong>Latest Customer Feedback:</strong></p>\n\n    <div style=\"background-color: #f5f5f5; padding: 15px; border-left: 4px solid #8b0000;\">\n      {{ $json.feedback_text }}\n    </div>\n\n    <p>\n      Please review the feedback and take the appropriate management action.\n    </p>\n\n    <p>\n      Regards,<br>\n      AutoCare360 System\n    </p>\n\n  </div>\n\n</div>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1808,
+        -432
+      ],
+      "id": "da9ce7af-ba17-4024-9df4-6a18a130385a",
+      "name": "Manager Escalation- Negative Feedback",
+      "webhookId": "a10d4e10-ddcb-46ae-bdb3-4a4d73ac32d2",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "QbPduarEHX0O6gJ8",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e74a54f9-0632-4ab7-b1dd-1af59b58e690",
+              "name": "Escalation_reason",
+              "value": "Repeated Negative Complaint",
+              "type": "string"
+            },
+            {
+              "id": "d8097d1a-5aa0-4c48-a4ae-10845e1083a0",
+              "name": "customer_id",
+              "value": "={{ $json._id }}",
+              "type": "string"
+            },
+            {
+              "id": "3c4beadf-ddb1-44b3-9858-127eda3ddc73",
+              "name": "feedback_text",
+              "value": "={{ $json.feedback_text }}",
+              "type": "string"
+            },
+            {
+              "id": "f0536c45-d08a-4a37-9af3-5040fe52c017",
+              "name": "sentiment",
+              "value": "={{ $json.sentiment }}",
+              "type": "string"
+            },
+            {
+              "id": "e169fa3a-99fa-4bc6-bcf7-92f85fbcacce",
+              "name": "severity",
+              "value": "={{ $json.severity }}",
+              "type": "string"
+            },
+            {
+              "id": "ba87300f-f3f7-4d40-8d8d-da9dcafc7dd8",
+              "name": "main_issue",
+              "value": "={{ $json.main_issue }}",
+              "type": "string"
+            },
+            {
+              "id": "65e286f0-5ca9-4030-87b4-146d84bf2230",
+              "name": "summary",
+              "value": "={{ $json.summary }}",
+              "type": "string"
+            },
+            {
+              "id": "3ac0f33f-bf01-4ed5-a5d9-788de414cb02",
+              "name": "requires_attention",
+              "value": "={{ $json.requires_attention }}",
+              "type": "string"
+            },
+            {
+              "id": "1f216de6-bbd3-4764-a0dc-989870c34620",
+              "name": "negative_count",
+              "value": "={{ $json.negative_count }}",
+              "type": "number"
+            },
+            {
+              "id": "951e7678-235e-44b6-9176-d5f55b8b0ea8",
+              "name": "job_id",
+              "value": "={{ $json.job_id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1360,
+        -432
+      ],
+      "id": "503175c2-23b8-48b2-969f-0bd9ea87d262",
+      "name": "Prepare Repeat Escalation1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "28b4eeaf-2dd5-493d-92af-842164245cc4",
+              "name": "Escalation reason",
+              "value": "High/Critical Severity",
+              "type": "string"
+            },
+            {
+              "id": "4faccc83-f0d3-49d6-bf82-7a4c1ed94e33",
+              "name": "job_id",
+              "value": "={{ $json._id }}",
+              "type": "string"
+            },
+            {
+              "id": "6ad8f1b2-6c0b-4e05-ac63-659061c8e6b3",
+              "name": "customer_id",
+              "value": "={{ $json.customer_id }}",
+              "type": "string"
+            },
+            {
+              "id": "73343677-2110-49d7-b12a-58b6be0a6ecb",
+              "name": "feedback_text",
+              "value": "={{ $json.feedback_text }}",
+              "type": "string"
+            },
+            {
+              "id": "85f2683a-d71d-4f0c-a82b-5f69f3861675",
+              "name": "sentiment",
+              "value": "={{ $json.sentiment }}",
+              "type": "string"
+            },
+            {
+              "id": "677b0f89-dbf4-4862-a4c1-9be154e702c7",
+              "name": "severity",
+              "value": "={{ $json.severity }}",
+              "type": "string"
+            },
+            {
+              "id": "5b9c2744-224f-4170-858a-e9f5084af6f7",
+              "name": "main_issue",
+              "value": "={{ $json.main_issue }}",
+              "type": "string"
+            },
+            {
+              "id": "923f2b48-8c1c-4cf6-a027-682f1a8e8962",
+              "name": "summary",
+              "value": "={{ $json.summary }}",
+              "type": "string"
+            },
+            {
+              "id": "bb079613-33dd-4866-a563-0377ee0b5742",
+              "name": "requires_attention",
+              "value": "={{ $json.requires_attention }}",
+              "type": "string"
+            },
+            {
+              "id": "a4003f91-3904-410d-bc20-95c7bada0623",
+              "name": "negative_count",
+              "value": "={{ $json.negative_count }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1632,
+        -128
+      ],
+      "id": "ae2e224e-7aaf-4d9b-b1c7-fe005dd5ac17",
+      "name": "Prepare Severity Escalation"
+    },
+    {
+      "parameters": {
+        "sendTo": "Patienceidoko80@gmail.com",
+        "subject": "AutoCare360 - Negative Feedback Escalation",
+        "message": "=<div style=\"font-family: Arial, sans-serif; max-width: 600px; margin: auto; border: 1px solid #ddd; border-radius: 8px; overflow: hidden;\">\n\n  <div style=\"background-color: #8b0000; color: white; padding: 20px;\">\n    <h2 style=\"margin: 0;\">AutoCare360</h2>\n    <p style=\"margin: 5px 0 0;\">Manager Escalation Alert</p>\n  </div>\n\n  <div style=\"padding: 20px;\">\n\n    <p>Hello Manager,</p>\n\n    <p>\n      A customer feedback has been escalated for management attention.\n    </p>\n\n    <p>\n      <strong>Escalation Reason:</strong>\n       High/Critical Severity\n    </p>\n\n    <p><strong>Customer ID:</strong> {{ $json.customer_id }}</p>\n\n    <p><strong>Job ID:</strong> {{ $json.job_id }}</p>\n\n    <p><strong>Negative Feedback Count:</strong> {{ $json.negative_count }}</p>\n\n    <p><strong>Severity:</strong> {{ $json.severity }}</p>\n\n    <p><strong>Main Issue:</strong> {{ $json.main_issue }}</p>\n\n    <p><strong>Requires Attention:</strong> {{ $json.requires_attention }}</p>\n\n    <p><strong>Latest Customer Feedback:</strong></p>\n\n    <div style=\"background-color: #f5f5f5; padding: 15px; border-left: 4px solid #8b0000;\">\n      {{ $json.feedback_text }}\n    </div>\n\n    <p>\n      Please review the feedback and take the appropriate management action.\n    </p>\n\n    <p>\n      Regards,<br>\n      AutoCare360 System\n    </p>\n\n  </div>\n\n</div>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1872,
+        -128
+      ],
+      "id": "cacebf95-5d94-4624-9dad-6961288b14d7",
+      "name": "Manager Escalation- High Severity",
+      "webhookId": "a10d4e10-ddcb-46ae-bdb3-4a4d73ac32d2",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "QbPduarEHX0O6gJ8",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b7637b00-e76a-4705-a54b-6be130d4e7ce",
+              "name": "Testimonial_Status",
+              "value": "Pending Approvals",
+              "type": "string"
+            },
+            {
+              "id": "488062ad-0e0a-401f-bd8f-33810c3ee539",
+              "name": "Testimonial_text",
+              "value": "={{ $json.feedback_text }}",
+              "type": "string"
+            },
+            {
+              "id": "e8e7aca4-316e-4658-9b2e-f8ec21aa308f",
+              "name": "job_id",
+              "value": "={{ $json.job_id }}",
+              "type": "string"
+            },
+            {
+              "id": "440f193c-6853-40db-b44f-f119bea6fe77",
+              "name": "customer_id",
+              "value": "={{ $json.customer_id }}",
+              "type": "string"
+            },
+            {
+              "id": "adba026f-9da5-4792-9002-70894deca39d",
+              "name": "summary",
+              "value": "={{ $json.summary }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1104,
+        208
+      ],
+      "id": "3567eb7d-a9d6-4021-8667-e11394a83083",
+      "name": "Edit Fields2"
+    },
+    {
+      "parameters": {
+        "operation": "insert",
+        "collection": "visits",
+        "fields": "Testimonial_Status,Testimonial_text,customer_id,job_id,summary",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mongoDb",
+      "typeVersion": 1.5,
+      "position": [
+        1472,
+        208
+      ],
+      "id": "9e9b2b33-257d-4398-8d67-b17347aff511",
+      "name": "Save testimonal to Database",
+      "credentials": {
+        "mongoDb": {
+          "id": "gAfAYfZ4Sj1wISbx",
+          "name": "MongoDB account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "f4aab272-d07f-49ff-8206-d1e0cca62f45",
+              "leftValue": "={{ $json.sentiment }}",
+              "rightValue": "Neutral",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1072,
+        432
+      ],
+      "id": "9484ac1f-5650-462b-9b6f-35130934fc3c",
+      "name": "Check Neutral Feedback"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3d24eb36-2d65-4dc4-90e8-99d5f88566c3",
+              "name": "feedback_status",
+              "value": "Neutral",
+              "type": "string"
+            },
+            {
+              "id": "d86862f1-7779-4116-9c7b-c2d99d95975b",
+              "name": "job_id",
+              "value": "={{ $json.job_id }}",
+              "type": "string"
+            },
+            {
+              "id": "06f95f0f-6ede-42ff-a6cd-c7fe56e27b78",
+              "name": "feedback_text",
+              "value": "={{ $json.feedback_text }}",
+              "type": "string"
+            },
+            {
+              "id": "126a5dea-623d-4ceb-99f2-e4ece71d57ec",
+              "name": "summary",
+              "value": "={{ $json.summary }}",
+              "type": "string"
+            },
+            {
+              "id": "6ceba03b-fabe-408f-9793-854aa08f3c66",
+              "name": "customer_id",
+              "value": "={{ $json.customer_id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1344,
+        416
+      ],
+      "id": "72e7c8a4-4d38-4886-834b-6eb40a585308",
+      "name": "Edit Fields3"
+    },
+    {
+      "parameters": {
+        "operation": "insert",
+        "collection": "visits",
+        "fields": "feedback_status,customer_id,job_id,feedback_text,summary",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mongoDb",
+      "typeVersion": 1.5,
+      "position": [
+        1584,
+        416
+      ],
+      "id": "3d2f9c61-dfcf-4412-8fa6-22690862a340",
+      "name": "Insert documents1",
+      "credentials": {
+        "mongoDb": {
+          "id": "gAfAYfZ4Sj1wISbx",
+          "name": "MongoDB account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Prepare Feedback Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Feedback Data": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Insert documents",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert documents": {
+      "main": [
+        [
+          {
+            "node": "AI Confidence",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate documents": {
+      "main": [
+        [
+          {
+            "node": "Check Repeated Negative",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Repeated Negative": {
+      "main": [
+        [
+          {
+            "node": "Prepare Repeat Escalation1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Add a Severity Check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Confidence": {
+      "main": [
+        [
+          {
+            "node": "Prepare Human Review Update",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Check Negative Feedback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Negative Feedback": {
+      "main": [
+        [
+          {
+            "node": "Aggregate documents",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Check Positive Feedback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Human Review Update": {
+      "main": [
+        [
+          {
+            "node": "Mark for Human Review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add a Severity Check": {
+      "main": [
+        [
+          {
+            "node": "Prepare Severity Escalation",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Private Queue- Negative Feedback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Repeat Escalation1": {
+      "main": [
+        [
+          {
+            "node": "Manager Escalation- Negative Feedback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Severity Escalation": {
+      "main": [
+        [
+          {
+            "node": "Manager Escalation- High Severity",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Positive Feedback": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Check Neutral Feedback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields2": {
+      "main": [
+        [
+          {
+            "node": "Save testimonal to Database",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Neutral Feedback": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields3": {
+      "main": [
+        [
+          {
+            "node": "Insert documents1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "fec1e6f8-84e0-4dea-b7e4-d52824c9b61c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "12e9b62eae166f9024d17369d0493107ed4a766920cbfd479331715227dcf594"
+  },
+  "nodeGroups": [],
+  "id": "AV6HeYSZen0YEypX",
+  "tags": []
+}

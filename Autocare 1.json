@@ -1,0 +1,355 @@
+{
+  "name": "Autocare 1",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "autocare360/job-completed",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -288,
+        -144
+      ],
+      "id": "48a70326-00c6-43f9-9c97-253771733cba",
+      "name": "Webhook",
+      "webhookId": "ba253e51-023f-4722-ab24-2e3c361bd300"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a9724e27-95b7-4662-8876-0cefd80b27d0",
+              "name": "status",
+              "value": "=invalid data",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        288,
+        -16
+      ],
+      "id": "5e7e12b9-2181-494f-a917-081e1af4008f",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "operation": "insert",
+        "collection": "visits",
+        "fields": "=job_id,customer_id,customer_name,customer_email,location,service,completion_date,status,feedback_requested,feedback_received",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mongoDb",
+      "typeVersion": 1.5,
+      "position": [
+        288,
+        -160
+      ],
+      "id": "2e37e54d-9cf3-4548-9524-db6351155944",
+      "name": "Insert documents",
+      "credentials": {
+        "mongoDb": {
+          "id": "gAfAYfZ4Sj1wISbx",
+          "name": "MongoDB account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "4e9f0c6b-0229-48bf-9d65-76a48cbcd752",
+              "leftValue": "={{ $json.job_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "2a7902fd-6fbd-43a1-a9ec-b50234711133",
+              "leftValue": "={{ $json.customer_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "9cb578c7-3282-4f5c-8927-c15c3315d103",
+              "leftValue": "={{ $json.customer_name }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "687fc008-39d2-4c5a-91dc-bb4b8baa72a1",
+              "leftValue": "={{ $json.customer_email }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "6491f3e8-c13c-41d4-a6f1-178108bb1e6a",
+              "leftValue": "={{ $json.location }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "936a7f81-07ec-476b-89fe-e16b830b9a46",
+              "leftValue": "={{ $json.service }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "d4778c7c-abec-4b2e-b901-186a04a7f048",
+              "leftValue": "={{ $json.completion_date }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "6a74f030-2cba-4429-9ad2-9d82af6ac453",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "8a1e6025-9262-42bc-aa4a-b55aa9a795e9",
+              "leftValue": "={{ $json.feedback_requested }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "b72152a7-84c6-4dc8-9f9f-0c22fa55f653",
+              "leftValue": "={{ $json.feedback_received }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        96,
+        -128
+      ],
+      "id": "688d8182-734a-4644-a2ee-fd47cf171c83",
+      "name": "Validate Data"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "bb23f393-928d-4603-985e-d709ad886baa",
+              "name": "job_id",
+              "value": "={{ $json.body.job_id }}",
+              "type": "string"
+            },
+            {
+              "id": "6afa7919-fc3e-4fc4-bccc-53df4588b497",
+              "name": "customer_id",
+              "value": "={{ $json.body.customer_id }}",
+              "type": "string"
+            },
+            {
+              "id": "ef1ee053-0fc0-450e-8b96-4afccb074215",
+              "name": "customer_name",
+              "value": "={{ $json.body.customer_name }}",
+              "type": "string"
+            },
+            {
+              "id": "ecd16028-8eae-45e6-b1d1-8168bc8c1e3b",
+              "name": "customer_email",
+              "value": "={{ $json.body.customer_email }}",
+              "type": "string"
+            },
+            {
+              "id": "db632312-e853-43ee-b740-a3942c3ca200",
+              "name": "location",
+              "value": "={{ $json.body.location }}",
+              "type": "string"
+            },
+            {
+              "id": "883317ce-1417-4d8b-b6d0-adb6f93a0f2c",
+              "name": "service",
+              "value": "={{ $json.body.service }}",
+              "type": "string"
+            },
+            {
+              "id": "519f3377-6365-46ba-8889-2dcb46af9289",
+              "name": "completion_date",
+              "value": "={{ $json.body.completion_date }}",
+              "type": "string"
+            },
+            {
+              "id": "49b84915-4618-4fc2-8181-9580c34cadd9",
+              "name": "status",
+              "value": "completed",
+              "type": "string"
+            },
+            {
+              "id": "8efb76b7-7cfe-43ad-a109-dc7878ba0a91",
+              "name": "feedback_requested",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "4449a23b-95ba-49e0-a251-14d38e705af9",
+              "name": "feedback_received",
+              "value": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -80,
+        -144
+      ],
+      "id": "7d235830-38ec-4c05-93b9-697a9e05eb42",
+      "name": "PrepareJob Data"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.customer_email }}",
+        "subject": "How was your Autocare360 service experience?",
+        "message": "=<!DOCTYPE html> <html> <head>   <meta charset=\"UTF-8\">   <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">   <title>AutoCare360 Feedback</title> </head>  <body style=\"margin:0; padding:0; background-color:#f4f6f8; font-family:Arial, Helvetica, sans-serif;\">    <table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"background-color:#f4f6f8; padding:30px 0;\">     <tr>       <td align=\"center\">          <table width=\"600\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"max-width:600px; width:100%; background-color:#ffffff; border-radius:8px; overflow:hidden;\">            <!-- Header -->           <tr>             <td style=\"background-color:#1f4e79; padding:25px; text-align:center;\">               <h1 style=\"color:#ffffff; margin:0; font-size:26px;\">                 AutoCare360               </h1>               <p style=\"color:#ffffff; margin:8px 0 0; font-size:14px;\">                 Your trusted vehicle service partner               </p>             </td>           </tr>            <!-- Body -->           <tr>             <td style=\"padding:35px 30px; color:#333333;\">                <h2 style=\"margin-top:0; color:#1f4e79;\">                 Hello {{ $json.customer_name }},               </h2>                <p style=\"font-size:16px; line-height:1.6;\">                 Thank you for choosing <strong>AutoCare360</strong> for your                 <strong>{{ $json.service }}</strong>.               </p>                <p style=\"font-size:16px; line-height:1.6;\">                 We hope you were satisfied with the service provided at our                 <strong>{{ $json.location }}</strong> location.               </p>                <p style=\"font-size:16px; line-height:1.6;\">                 We would love to hear about your experience. Your feedback                 helps us understand what we are doing well and where we can improve.               </p>                <!-- Feedback Button -->               <table cellpadding=\"0\" cellspacing=\"0\" border=\"0\" align=\"center\" style=\"margin:30px auto;\">                 <tr>                   <td align=\"center\" style=\"border-radius:5px; background-color:#1f4e79;\">                     <a href=\"https://autocare360.lovable.app/\"\n   style=\"background-color:#2563eb;\n          color:white;\n          padding:12px 24px;\n          text-decoration:none;\n          border-radius:6px;\n          display:inline-block;\">\n   Share Your Feedback\n</a>                                     </td>                 </tr>               </table>                <p style=\"font-size:14px; line-height:1.6; color:#666666;\">                 It will only take a few minutes, and your response will help us                 improve our services.               </p>                <p style=\"font-size:16px; line-height:1.6;\">                 Thank you for trusting AutoCare360.               </p>                <p style=\"font-size:16px; line-height:1.6;\">                 Kind regards,<br>                 <strong>AutoCare360 Customer Care Team</strong>               </p>              </td>           </tr>            <!-- Footer -->           <tr>             <td style=\"background-color:#f0f2f4; padding:20px; text-align:center;\">               <p style=\"margin:0; font-size:12px; color:#777777;\">                 © 2026 AutoCare360. All rights reserved.               </p>             </td>           </tr>          </table>        </td>     </tr>   </table>  </body> </html>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        512,
+        -160
+      ],
+      "id": "8ae088fb-378f-4c3a-8843-baf140c36b94",
+      "name": "Send a message",
+      "webhookId": "921bb085-22f1-4cc3-9a57-81b3cf66a5ad",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "QbPduarEHX0O6gJ8",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "PrepareJob Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert documents": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Data": {
+      "main": [
+        [
+          {
+            "node": "Insert documents",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PrepareJob Data": {
+      "main": [
+        [
+          {
+            "node": "Validate Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "bd321efb-03da-4448-86c7-be9d1f372abd",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "12e9b62eae166f9024d17369d0493107ed4a766920cbfd479331715227dcf594"
+  },
+  "nodeGroups": [],
+  "id": "YhgaGGKxxSXZMhA6",
+  "tags": []
+}
