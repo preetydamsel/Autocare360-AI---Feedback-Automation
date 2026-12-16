@@ -77,6 +77,16 @@ The project demonstrated how AI and workflow automation can improve customer fee
 ![Manager Escalation Email](Manager%20Escalation%20Email.png)
 
 
+## Live Project Links
+
+- *Customer Feedback Form:* https://autocare360.lovable.app/
+- *Management Dashboard:* https://feedbackintelligentengine.lovable.app/feedback
+
+*Dashboard Availability Note:*
+
+The dashboard interface was developed using Lovable and integrated with the n8n automation workflow. The live data feed is currently unavailable because the n8n Cloud trial used to run the backend workflow has expired. The dashboard's data visualizations therefore cannot currently retrieve live feedback records.
+
+
 ## Note
 
 This repository documents the project, its architecture, and learning outcomes. Workflow exports and supporting files will be added after sensitive information has been removed.
